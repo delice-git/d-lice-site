@@ -19,6 +19,7 @@ import Feuille from './Feuille'
 import Notes from './Notes'
 import Historique from './Historique'
 import logo from './logo.png'
+import NoelWelcome, { isNoelSeason } from './Noel'
 
 // [clé, libellé, libellé court, icône, page, dans la barre du bas sur téléphone]
 const STAFF_TABS = [
@@ -50,6 +51,7 @@ export default function App() {
   const [theme, setTheme] = useState(getTheme)
   const [moreOpen, setMoreOpen] = useState(false)
   const [themeOpen, setThemeOpen] = useState(false)
+  const [noelAgain, setNoelAgain] = useState(0)
 
   useEffect(() => { applyTheme(theme) }, [theme])
 
@@ -127,6 +129,7 @@ export default function App() {
             <strong>{profile.full_name || profile.email}</strong>
             {ROLE_LABEL[profile.role]}{myShop ? ' · ' + myShop.name : ''}
           </div>
+          {isNoelSeason() && <button onClick={() => setNoelAgain(n => n + 1)}><span aria-hidden="true" style={{ width: 20, textAlign: 'center' }}>🎄</span>Message de Noël</button>}
           <button onClick={() => setThemeOpen(true)}><Icon name="palette" size={20} />Thème</button>
           <button onClick={logout}><Icon name="logout" size={20} />Se déconnecter</button>
         </div>
@@ -166,6 +169,11 @@ export default function App() {
           )}
           <p className="menu-title">Thème</p>
           <ThemePicker value={theme} onChange={setTheme} />
+          {isNoelSeason() && (
+            <div className="menu-list" style={{ marginTop: 12 }}>
+              <button onClick={() => { setMoreOpen(false); setNoelAgain(n => n + 1) }}><span aria-hidden="true">🎄</span>Revoir le message de Noël</button>
+            </div>
+          )}
           <p className="menu-title">Compte</p>
           <div className="menu-list">
             <p className="muted small-text" style={{ padding: '0 10px 8px' }}>
@@ -181,6 +189,8 @@ export default function App() {
           <ThemePicker value={theme} onChange={setTheme} />
         </Modal>
       )}
+      <NoelWelcome key={noelAgain} force={noelAgain > 0} isStaff={isStaff} shopName={myShop?.name}
+        name={profile.full_name && profile.full_name !== profile.email ? profile.full_name.split(' ')[0] : ''} />
       <Toaster />
     </div>
   )
